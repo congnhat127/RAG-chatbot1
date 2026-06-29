@@ -1,0 +1,22 @@
+# Python virtual environment
+venv/
+ENV/
+
+# Sensitive data / API Keys
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local data uploads (Ignore files inside, but keep the folder structure)
+data/*
+!data/.gitkeep
+
+# IDE configurations
+.vscode/
+.idea/
+.project
+.pydevproject

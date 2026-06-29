@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chatbot Studio</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1; /* Indigo */
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --accent-secondary: #06b6d4; /* Cyan */
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-width: 340px;
+            --font-display: 'Outfit', sans-serif;
+            --font-sans: 'Inter', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.1) 0px, transparent 50%);
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Layout */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .main-chat {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Header */
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-text h1 {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Sidebar content sections */
+        .sidebar-content {
+            padding: 20px;
+            overflow-y: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Settings Card */
+        .settings-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 16px;
+            backdrop-filter: blur(8px);
+        }
+
+        .input-group {
+            margin-top: 8px;
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px 10px 38px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 8px;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-save:hover {
+            background: #4f46e5;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--border-glass);
+            border-radius: 12px;
+            padding: 24px 16px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.01);
+            transition: var(--transition);
+        }
+
+        .upload-area:hover, .upload-area.dragover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.03);
+        }
+
+        .upload-icon {
+            font-size: 28px;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .upload-area p {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .upload-area span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Document list */
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .doc-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .doc-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .doc-icon {
+            font-size: 16px;
+            color: var(--accent-secondary);
+        }
+
+        .doc-name {
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 170px;
+        }
+
+        .doc-chunks {
+            font-size: 10px;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2px 6px;
+            border-radius: 12px;
+            margin-top: 2px;
+            display: inline-block;
+        }
+
+        .btn-delete-doc {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        .btn-delete-doc:hover {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .no-docs {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed var(--border-glass);
+            border-radius: 8px;
+        }
+
+        /* Sidebar Footer / API Status */
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--warning);
+            box-shadow: 0 0 8px var(--warning);
+        }
+
+        .status-dot.online {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        /* Chat Window Header */
+        .chat-header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            background: rgba(11, 15, 25, 0.6);
+            z-index: 5;
+        }
+
+        .chat-title h2 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .chat-title p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Messages Area */
+        .messages-container {
+            flex-grow: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .message-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-row.bot {
+            justify-content: flex-start;
+        }
+
+        .message-wrapper {
+            display: flex;
+            gap: 16px;
+            max-width: 75%;
+        }
+
+        .message-row.user .message-wrapper {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message-row.user .avatar {
+            background: var(--accent-secondary);
+            color: white;
+        }
+
+        .message-row.bot .avatar {
+            background: linear-gradient(135deg, var(--accent-primary), #818cf8);
+            color: white;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, 0.2);
+        }
+
+        .message-bubble {
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .message-row.user .message-bubble {
+            background: var(--accent-primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-row.bot .message-bubble {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--border-glass);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            backdrop-filter: blur(8px);
+        }
+
+        /* Context details container inside chat */
+        .context-toggle {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--accent-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+            transition: var(--transition);
+        }
+
+        .context-toggle:hover {
+            color: #22d3ee;
+        }
+
+        .context-box {
+            margin-top: 10px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .context-chunk-item {
+            border-left: 2px solid var(--accent-secondary);
+            padding-left: 10px;
+            font-size: 12px;
+        }
+
+        .context-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .context-text {
+            color: var(--text-secondary);
+            font-style: italic;
+            word-break: break-word;
+        }
+
+        .similarity-badge {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Chat Input Bar */
+        .chat-input-container {
+            padding: 24px 32px;
+            background: linear-gradient(to top, var(--bg-primary) 70%, transparent);
+        }
+
+        .input-bar {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            gap: 12px;
+            backdrop-filter: blur(12px);
+            transition: var(--transition);
+        }
+
+        .input-bar:focus-within {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 14px;
+            padding: 8px;
+            font-family: var(--font-sans);
+            resize: none;
+            height: 40px;
+            max-height: 120px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+        }
+
+        .btn-send {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--accent-primary);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-send:hover {
+            background: #4f46e5;
+            transform: scale(1.05);
+        }
+
+        .btn-send:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Welcome Message Screen */
+        .welcome-screen {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .welcome-icon {
+            font-size: 50px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 24px;
+            filter: drop-shadow(0 4px 10px rgba(99, 102, 241, 0.3));
+        }
+
+        .welcome-screen h3 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .welcome-screen p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            width: 100%;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: left;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .feature-card i {
+            color: var(--accent-secondary);
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .feature-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* Notifications toast */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 8px;
+            padding: 14px 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+        
+        .toast-icon {
+            font-size: 16px;
+        }
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error .toast-icon { color: var(--danger); }
+
+        .toast-text {
+            font-size: 13px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="logo-icon">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+            <div class="logo-text">
+                <h1>RAG Chatbot</h1>
+                <p>Knowledge Base AI</p>
+            </div>
+        </div>
+
+        <!-- Contents -->
+        <div class="sidebar-content">
+            <!-- API Key Settings -->
+            <div>
+                <div class="section-title">
+                    <i class="fa-solid fa-key"></i> Cấu hình API Key
+                </div>
+                <div class="settings-card">
+                    <label style="font-size: 11px; color: var(--text-secondary);">Google Gemini API Key:</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="api-key-input" class="input-field" placeholder="AIzaSy...">
+                    </div>
+                    <button id="btn-save-key" class="btn-save">
+                        <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ingestion / File Upload -->
+            <div>
+                <div class="section-title">
+                    <i class="fa-solid fa-file-arrow-up"></i> Nạp Tài Liệu
+                </div>
+                <div class="upload-area" id="drop-zone">
+                    <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                    <p>Kéo & thả file tại đây</p>
+                    <span>Hỗ trợ .TXT, .MD, .PDF</span>
+                    <input type="file" id="file-input" accept=".txt,.md,.pdf">
+                </div>
+            </div>
+
+            <!-- Document List -->
+            <div>
+                <div class="section-title">
+                    <i class="fa-solid fa-folder-open"></i> Tài Liệu Đã Nạp (<span id="doc-count">0</span>)
+                </div>
+                <div class="doc-list" id="document-list">
+                    <!-- Dynamic Document Items -->
+                    <div class="no-docs">Chưa có tài liệu nào được nạp.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Footer -->
+        <div class="sidebar-footer">
+            <span style="color: var(--text-muted);">Hệ thống:</span>
+            <div class="status-indicator">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Đang kết nối...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="main-chat">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="chat-title">
+                <h2>Trợ lý RAG AI</h2>
+                <p id="chat-sub-status"><i class="fa-solid fa-circle-info"></i> Tải tài liệu lên để bắt đầu tra cứu</p>
+            </div>
+            <div class="header-actions">
+                <button id="btn-clear-chat" style="background: transparent; border: 1px solid var(--border-glass); padding: 8px 14px; border-radius: 8px; color: var(--text-secondary); font-size: 12px; cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-trash-can"></i> Xóa Chat
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div class="messages-container" id="messages-box">
+            <!-- Welcome screen when empty -->
+            <div class="welcome-screen" id="welcome-screen">
+                <div class="welcome-icon"><i class="fa-solid fa-comments"></i></div>
+                <h3>Chào mừng đến với RAG Chatbot Studio!</h3>
+                <p>Hệ thống RAG cho phép bạn hỏi đáp trực tiếp dựa trên nội dung các tài liệu riêng tư. Hãy làm theo hướng dẫn dưới đây để bắt đầu:</p>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <h4>1. Nạp tài liệu</h4>
+                        <p>Kéo thả các file văn bản hoặc PDF vào mục nạp tài liệu bên trái.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-cube"></i>
+                        <h4>2. Tách nhỏ & Vector hóa</h4>
+                        <p>Tài liệu sẽ được chia nhỏ thành các đoạn (chunks) và chuyển thành vector ngữ nghĩa.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <h4>3. Truy vấn ngữ nghĩa</h4>
+                        <p>Khi bạn hỏi, chatbot sẽ tự tìm các đoạn văn bản tương đồng nhất để làm ngữ cảnh.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <h4>4. AI Tổng hợp</h4>
+                        <p>AI sẽ đọc ngữ cảnh và trả lời chính xác, tránh hiện tượng ảo tưởng.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Bar Container -->
+        <div class="chat-input-container">
+            <div class="input-bar">
+                <textarea id="chat-input" class="chat-input" placeholder="Hỏi tôi bất kỳ điều gì về tài liệu của bạn..." rows="1"></textarea>
+                <button id="btn-send" class="btn-send" disabled>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <i class="fa-solid toast-icon" id="toast-icon"></i>
+        <span class="toast-text" id="toast-message">Thông báo</span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const apiKeyInput = document.getElementById('api-key-input');
+        const btnSaveKey = document.getElementById('btn-save-key');
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const documentList = document.getElementById('document-list');
+        const docCountEl = document.getElementById('doc-count');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const chatSubStatus = document.getElementById('chat-sub-status');
+        const messagesBox = document.getElementById('messages-box');
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const chatInput = document.getElementById('chat-input');
+        const btnSend = document.getElementById('btn-send');
+        const btnClearChat = document.getElementById('btn-clear-chat');
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toast-icon');
+        const toastMessage = document.getElementById('toast-message');
+
+        // State variables
+        let isApiKeyConfigured = false;
+        let documentCount = 0;
+
+        // Auto-resize Textarea
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight - 16) + 'px';
+            if (this.value.trim() !== '') {
+                btnSend.disabled = false;
+            } else {
+                btnSend.disabled = true;
+            }
+        });
+
+        // Initialize connection status
+        async function checkServerStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                updateSystemStatus(data.api_key_configured);
+                loadDocuments();
+            } catch (err) {
+                console.error("Failed to connect to backend", err);
+                statusText.innerText = "Lỗi kết nối Backend";
+                statusDot.className = "status-dot";
+                statusDot.style.backgroundColor = "var(--danger)";
+                statusDot.style.boxShadow = "0 0 8px var(--danger)";
+            }
+        }
+
+        function updateSystemStatus(configured) {
+            isApiKeyConfigured = configured;
+            if (configured) {
+                statusText.innerText = "AI Online";
+                statusDot.className = "status-dot online";
+                statusDot.style.backgroundColor = "var(--success)";
+                statusDot.style.boxShadow = "0 0 8px var(--success)";
+                chatSubStatus.innerHTML = `<i class="fa-solid fa-robot" style="color: var(--success)"></i> Trợ lý AI đã sẵn sàng hoạt động với Gemini.`;
+            } else {
+                statusText.innerText = "Chế độ Offline";
+                statusDot.className = "status-dot";
+                statusDot.style.backgroundColor = "var(--warning)";
+                statusDot.style.boxShadow = "0 0 8px var(--warning)";
+                chatSubStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color: var(--warning)"></i> Đang chạy Offline (Tài liệu sẽ được tìm kiếm thô).`;
+            }
+        }
+
+        // Show Toast Notification
+        function showToast(message, type = 'success') {
+            toastMessage.innerText = message;
+            toast.className = `toast show ${type}`;
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check toast-icon';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-xmark toast-icon';
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Save API Key
+        btnSaveKey.addEventListener('click', async () => {
+            const apiKey = apiKeyInput.value.trim();
+            if (!apiKey) {
+                showToast("Vui lòng nhập API Key", "error");
+                return;
+            }
+            
+            btnSaveKey.disabled = true;
+            btnSaveKey.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Đang cấu hình...`;
+            
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ api_key: apiKey })
+                });
+                const data = await res.json();
+                
+                if (data.status === "success" && data.api_key_status === "configured") {
+                    showToast("Cấu hình API Key thành công!");
+                    updateSystemStatus(true);
+                    apiKeyInput.value = '';
+                } else {
+                    showToast("Không thể thiết lập API Key. Vui lòng thử lại.", "error");
+                    updateSystemStatus(false);
+                }
+            } catch (err) {
+                showToast("Lỗi kết nối đến server", "error");
+            } finally {
+                btnSaveKey.disabled = false;
+                btnSaveKey.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình`;
+            }
+        });
+
+        // Drag and Drop File Upload
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                uploadFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                uploadFile(fileInput.files[0]);
+            }
+        });
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            dropZone.style.pointerEvents = 'none';
+            dropZone.innerHTML = `<i class="fa-solid fa-spinner fa-spin upload-icon"></i><p>Đang xử lý tài liệu...</p><span>Chia nhỏ và Vector hóa văn bản</span>`;
+            
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showToast(`Đã nạp file: ${file.name}`);
+                    loadDocuments();
+                } else {
+                    showToast(data.detail || "Không thể upload file", "error");
+                }
+            } catch (err) {
+                showToast("Lỗi kết nối upload file", "error");
+            } finally {
+                dropZone.style.pointerEvents = 'auto';
+                dropZone.innerHTML = `<i class="fa-solid fa-cloud-arrow-up upload-icon"></i><p>Kéo & thả file tại đây</p><span>Hỗ trợ .TXT, .MD, .PDF</span>`;
+                fileInput.value = '';
+            }
+        }
+
+        // Load Document list
+        async function loadDocuments() {
+            try {
+                const res = await fetch('/api/documents');
+                const data = await res.json();
+                
+                documentCount = data.length;
+                docCountEl.innerText = documentCount;
+                
+                if (documentCount === 0) {
+                    documentList.innerHTML = `<div class="no-docs">Chưa có tài liệu nào được nạp.</div>`;
+                    return;
+                }
+                
+                documentList.innerHTML = '';
+                data.forEach(doc => {
+                    const item = document.createElement('div');
+                    item.className = 'doc-item';
+                    item.innerHTML = `
+                        <div class="doc-info">
+                            <i class="fa-solid fa-file-lines doc-icon"></i>
+                            <div>
+                                <div class="doc-name" title="${doc.filename}">${doc.filename}</div>
+                                <div class="doc-chunks">${doc.chunk_count} đoạn văn bản</div>
+                            </div>
+                        </div>
+                        <button class="btn-delete-doc" onclick="deleteDocument('${doc.id}')" title="Xóa tài liệu">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    `;
+                    documentList.appendChild(item);
+                });
+            } catch (err) {
+                console.error("Error loading docs", err);
+            }
+        }
+
+        // Delete Document
+        async function deleteDocument(docId) {
+            if (!confirm("Bạn có chắc chắn muốn xóa tài liệu này khỏi cơ sở dữ liệu?")) return;
+            
+            try {
+                const res = await fetch(`/api/documents/${docId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (res.ok) {
+                    showToast("Đã xóa tài liệu.");
+                    loadDocuments();
+                } else {
+                    const data = await res.json();
+                    showToast(data.detail || "Không thể xóa tài liệu", "error");
+                }
+            } catch (err) {
+                showToast("Lỗi kết nối khi xóa tài liệu", "error");
+            }
+        }
+
+        // Chat UI helpers
+        function appendMessage(text, sender, context = null) {
+            // Hide welcome screen
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'none';
+            }
+            
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.innerHTML = sender === 'user' ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-robot"></i>';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            
+            // Format line breaks and blockquotes simple rendering
+            let formattedText = text
+                .replace(/\n/g, '<br>')
+                .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/\* ([^*]+)/g, '<li>$1</li>');
+                
+            bubble.innerHTML = `<div>${formattedText}</div>`;
+            
+            // If message has retrieved contexts (RAG), show details
+            if (context && context.length > 0) {
+                const uniqueId = 'ctx-' + Math.random().toString(36).substring(2, 9);
+                
+                const toggle = document.createElement('div');
+                toggle.className = 'context-toggle';
+                toggle.innerHTML = `<i class="fa-solid fa-eye"></i> Xem nguồn ngữ cảnh tra cứu (${context.length})`;
+                toggle.onclick = () => {
+                    const box = document.getElementById(uniqueId);
+                    if (box.style.display === 'none' || box.style.display === '') {
+                        box.style.display = 'flex';
+                        toggle.innerHTML = `<i class="fa-solid fa-eye-slash"></i> Ẩn nguồn ngữ cảnh tra cứu`;
+                    } else {
+                        box.style.display = 'none';
+                        toggle.innerHTML = `<i class="fa-solid fa-eye"></i> Xem nguồn ngữ cảnh tra cứu (${context.length})`;
+                    }
+                };
+                
+                const box = document.createElement('div');
+                box.id = uniqueId;
+                box.className = 'context-box';
+                
+                context.forEach(item => {
+                    const chunkDiv = document.createElement('div');
+                    chunkDiv.className = 'context-chunk-item';
+                    chunkDiv.innerHTML = `
+                        <div class="context-meta">
+                            <span>File: <strong>${item.filename}</strong></span>
+                            <span class="similarity-badge">Độ khớp: ${(item.similarity * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="context-text">"${item.text}"</div>
+                    `;
+                    box.appendChild(chunkDiv);
+                });
+                
+                bubble.appendChild(toggle);
+                bubble.appendChild(box);
+            }
+            
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(bubble);
+            row.appendChild(wrapper);
+            messagesBox.appendChild(row);
+            
+            // Scroll to bottom
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            const row = document.createElement('div');
+            row.className = 'message-row bot';
+            row.id = 'typing-indicator-row';
+            
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.innerHTML = `
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(bubble);
+            row.appendChild(wrapper);
+            messagesBox.appendChild(row);
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator-row');
+            if (el) el.remove();
+        }
+
+        // Chat Input Action
+        async function sendMessage() {
+            const question = chatInput.value.trim();
+            if (!question) return;
+            
+            // Clear input & reset size
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            btnSend.disabled = true;
+            
+            // Append user query
+            appendMessage(question, 'user');
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: question, top_k: 3 })
+                });
+                
+                const data = await res.json();
+                
+                removeTypingIndicator();
+                
+                if (res.ok) {
+                    appendMessage(data.answer, 'bot', data.context);
+                } else {
+                    appendMessage(`Lỗi xử lý câu hỏi: ${data.detail || 'Không rõ nguyên nhân.'}`, 'bot');
+                }
+            } catch (err) {
+                removeTypingIndicator();
+                appendMessage("Lỗi kết nối đến máy chủ. Hãy đảm bảo Server FastAPI đang chạy.", 'bot');
+            }
+        }
+
+        // Send triggers
+        btnSend.addEventListener('click', sendMessage);
+        
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Clear Chat
+        btnClearChat.addEventListener('click', () => {
+            if (confirm("Xóa toàn bộ lịch sử trò chuyện?")) {
+                messagesBox.innerHTML = '';
+                messagesBox.appendChild(welcomeScreen);
+                welcomeScreen.style.display = 'flex';
+            }
+        });
+
+        // Init App
+        checkServerStatus();
+
+    </script>
+</body>
+</html>
