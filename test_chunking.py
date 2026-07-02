@@ -30,8 +30,10 @@ def main():
         chunks = chunk_text(
             raw_text, 
             chunk_size=config.DEFAULT_CHUNK_SIZE, 
-            chunk_overlap=config.DEFAULT_CHUNK_OVERLAP
+            chunk_overlap=config.DEFAULT_CHUNK_OVERLAP,
+            doc_name=file_path.name
         )
+
         print(f"Tổng số Chunks được tạo: {len(chunks)}")
         print("=" * 60)
         
