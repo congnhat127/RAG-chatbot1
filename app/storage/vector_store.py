@@ -111,6 +111,14 @@ class VectorStore:
         # 4. Trả về top K bản ghi tương đồng nhất
         return results[:top_k]
 
+    def delete_document(self, doc_name: str) -> None:
+        """Xóa toàn bộ các đoạn văn và vector của một tài liệu cụ thể."""
+        initial_count = len(self.data)
+        self.data = [record for record in self.data if record["metadata"].get("doc_name") != doc_name]
+        removed_count = initial_count - len(self.data)
+        self._save_to_disk()
+        print(f"🗑️ Đã xóa tài liệu '{doc_name}' (đã xóa {removed_count} vector chunks) khỏi Vector Store.")
+
     def clear(self) -> None:
         """Xóa sạch cơ sở dữ liệu (xóa toàn bộ tài liệu đã lưu)."""
         self.data = []

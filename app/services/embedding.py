@@ -59,7 +59,12 @@ class EmbeddingService:
                 # Dữ liệu trả về nằm trong trường 'embedding'
                 embedding = result.get('embedding', [])
                 if len(embedding) == 768:
-                    return embedding
+                    # Chuẩn hóa L2 cho vector online để đồng bộ với tính toán Cosine
+                    arr = np.array(embedding)
+                    norm = np.linalg.norm(arr)
+                    if norm > 0:
+                        arr = arr / norm
+                    return arr.tolist()
                 else:
                     print(f"⚠️ Cảnh báo: Vector từ Gemini có độ dài {len(embedding)} (Kỳ vọng 768).")
             except Exception as e:
@@ -103,10 +108,19 @@ class EmbeddingService:
                     
                     # Xác thực số lượng kết quả trùng khớp
                     if len(embeddings) == len(batch_texts_clean):
+                        # Chuẩn hóa L2 cho tất cả vector trong lô (batch)
+                        normalized_embeddings = []
+                        for emb in embeddings:
+                            arr = np.array(emb)
+                            norm = np.linalg.norm(arr)
+                            if norm > 0:
+                                arr = arr / norm
+                            normalized_embeddings.append(arr.tolist())
+                            
                         idx_map = 0
                         for t in batch_texts:
                             if t:
-                                results.append(embeddings[idx_map])
+                                results.append(normalized_embeddings[idx_map])
                                 idx_map += 1
                             else:
                                 results.append([0.0] * 768)
