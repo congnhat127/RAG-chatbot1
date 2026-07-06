@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modular RAG Chatbot Suite</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR TRÁI: ĐIỀU KHIỂN & CẤU HÌNH -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 1 7.54 16.59c-.44.55-.29 1.41.27 1.85l1.09.88c.42.34.33.99-.18 1.15A11.95 11.95 0 0 1 12 23a11.95 11.95 0 0 1-8.72-.53c-.5-.16-.6-.81-.18-1.15l1.09-.88c.56-.44.71-1.3.27-1.85A10 10 0 0 1 12 2z"/><path d="M8 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M16 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M12 16a3 3 0 0 1-3-3h6a3 3 0 0 1-3 3z"/></svg>
+                    <span>RAG Suite</span>
+                </div>
+                <span class="badge" id="backend-status">Đang kết nối...</span>
+            </div>
+
+            <!-- CẤU HÌNH API KEY -->
+            <section class="sidebar-section">
+                <h3>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Cấu hình API Key
+                </h3>
+                <div class="config-box">
+                    <input type="password" id="api-key-input" placeholder="Nhập Gemini API Key...">
+                    <button id="save-key-btn" class="btn-primary">Lưu Key</button>
+                    <p class="helper-text">Khóa API sẽ được dùng để kết nối với mô hình nhúng và sinh câu trả lời.</p>
+                </div>
+            </section>
+
+            <!-- TẢI LÊN TÀI LIỆU -->
+            <section class="sidebar-section">
+                <h3>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    Nạp Tài liệu mới
+                </h3>
+                <div class="upload-box" id="drop-zone">
+                    <input type="file" id="file-input" accept=".txt,.md,.pdf,.docx" style="display: none;">
+                    <div class="upload-inner">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><polyline points="9 15 12 12 15 15"></polyline></svg>
+                        <p>Kéo thả file hoặc <span>chọn file</span></p>
+                        <p class="file-limits">PDF, DOCX, TXT, MD (Tối đa 10MB)</p>
+                    </div>
+                </div>
+                <div class="progress-container" id="upload-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span class="progress-text">Đang phân tích và nhúng dữ liệu...</span>
+                </div>
+            </section>
+
+            <!-- DANH SÁCH TÀI LIỆU -->
+            <section class="sidebar-section list-section">
+                <h3>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Tài liệu hệ thống (<span id="doc-count">0</span>)
+                </h3>
+                <div class="doc-list" id="document-list">
+                    <div class="empty-state">Chưa có tài liệu nào được nạp.</div>
+                </div>
+            </section>
+
+            <!-- NÚT DỌN DẸP DATABASE -->
+            <div class="sidebar-footer">
+                <button id="clear-db-btn" class="btn-danger">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    Xóa sạch cơ sở dữ liệu
+                </button>
+            </div>
+        </aside>
+
+        <!-- KHU VỰC CHAT CHÍNH -->
+        <main class="chat-container">
+            <!-- HEADER CHAT -->
+            <header class="chat-header">
+                <div class="chat-title">
+                    <h2>Trò chuyện với Tài liệu của bạn</h2>
+                    <p>Nhận câu trả lời kèm nguồn dẫn chứng cụ thể từ tệp tin đã tải lên.</p>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-dot online" id="status-dot"></span>
+                    <span id="status-label">Online</span>
+                </div>
+            </header>
+
+            <!-- TIN NHẮN CHAT -->
+            <div class="chat-messages" id="chat-messages">
+                <!-- Tin nhắn chào mừng mặc định -->
+                <div class="message bot-message">
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <p>Xin chào! Tôi là Trợ lý RAG thông minh của bạn. 👋</p>
+                        <p>Bạn hãy cấu hình API Key ở cột bên trái, tải lên tài liệu của mình (PDF, DOCX, TXT...) và gửi câu hỏi cho tôi. Tôi sẽ trả lời bạn dựa trên nội dung tài liệu nguồn một cách chính xác nhất!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THANH NHẬP LIỆU -->
+            <footer class="chat-input-area">
+                <form id="chat-form">
+                    <input type="text" id="query-input" placeholder="Hỏi tôi bất cứ điều gì về tài liệu..." autocomplete="off">
+                    <div class="control-actions">
+                        <div class="top-k-selector">
+                            <label for="top-k-select">Ngữ cảnh (Top-K):</label>
+                            <select id="top-k-select">
+                                <option value="1">1 đoạn</option>
+                                <option value="2">2 đoạn</option>
+                                <option value="3" selected>3 đoạn</option>
+                                <option value="5">5 đoạn</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="send-btn" class="btn-send">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </div>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

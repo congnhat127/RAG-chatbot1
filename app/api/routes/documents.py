@@ -79,3 +79,22 @@ def clear_database():
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lỗi khi dọn dẹp hệ thống: {str(e)}")
+
+@router.delete("/{filename}")
+def delete_document(filename: str):
+    """Xóa một tài liệu cụ thể khỏi DB và các file lưu tạm trên đĩa."""
+    try:
+        # 1. Xóa trong Vector Store
+        vector_store.delete_document(filename)
+        
+        # 2. Xóa tệp vật lý trên ổ cứng nếu tồn tại
+        file_path = config.DATA_DIR / filename
+        if file_path.exists() and file_path.is_file():
+            file_path.unlink()
+            
+        return {
+            "status": "success",
+            "message": f"Đã xóa tài liệu '{filename}' thành công khỏi hệ thống."
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Lỗi khi xóa tài liệu '{filename}': {str(e)}")
