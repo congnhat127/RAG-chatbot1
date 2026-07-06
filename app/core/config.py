@@ -1,6 +1,16 @@
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
+
+# Đảm bảo console luôn in được tiếng Việt UTF-8 và Emoji trên Windows
+if sys.platform.startswith("win"):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except AttributeError:
+        pass
+
 
 # ==========================================
 # 1. ĐỊNH NGHĨA ĐƯỜNG DẪN THƯ MỤC GỐC
